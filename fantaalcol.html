@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>FantaAlcol - Punteggi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 1rem;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 700px;
+      background: #020617;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+      position: relative;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin: 0 0 0.5rem;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 1rem;
+    }
+    .teams-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .team-card {
+      background: #020617;
+      border-radius: 1rem;
+      padding: 0.6rem 0.7rem 0.7rem;
+      border: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .team-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+      margin-bottom: 0.1rem;
+    }
+    .team-name-input {
+      width: 100%;
+      border-radius: 0.65rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.85rem;
+    }
+    .team-name-input:focus {
+      outline: 2px solid #4ade80;
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+    .members-label {
+      font-size: 0.72rem;
+      color: #9ca3af;
+    }
+    .members-input {
+      width: 100%;
+      border-radius: 0.65rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.75rem;
+      resize: vertical;
+      min-height: 3rem;
+    }
+    .members-input::placeholder {
+      color: #6b7280;
+    }
+    .members-input:focus {
+      outline: 2px solid #4ade80;
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+    .scores {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 1rem;
+      background: radial-gradient(circle at top left, #22c55e33, #020617 60%);
+      border: 1px solid #1f2937;
+      gap: 0.4rem;
+    }
+    .score-box {
+      flex: 1;
+      text-align: center;
+    }
+    .score-name {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 0.1rem;
+    }
+    .score-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .divider {
+      width: 1px;
+      height: 2rem;
+      background: #1f2937;
+    }
+    .btn-reset {
+      font-size: 0.75rem;
+      border-radius: 999px;
+      border: 1px solid #f97373;
+      background: transparent;
+      color: #fecaca;
+      padding: 0.3rem 0.6rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-reset:active {
+      transform: scale(0.96);
+    }
+    .section-title {
+      margin-top: 0.4rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+    .section-subtitle {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+      margin-bottom: 0.7rem;
+    }
+    .rule-card {
+      display: grid;
+      grid-template-columns: 2.7fr 1.6fr;
+      gap: 0.4rem;
+      padding: 0.45rem 0.55rem;
+      border-radius: 0.9rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      align-items: center;
+    }
+    .rule-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .rule-name {
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .rule-points {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+    .rule-bad {
+      color: #fca5a5;
+    }
+    .rule-good {
+      color: #bbf7d0;
+    }
+    .rule-buttons {
+      display: flex;
+      gap: 0.3rem;
+      justify-content: flex-end;
+    }
+    .btn-assign {
+      flex: 1;
+      border-radius: 999px;
+      padding: 0.28rem 0.4rem;
+      font-size: 0.7rem;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-team1 {
+      background: #22c55e;
+      color: #052e16;
+    }
+    .btn-team2 {
+      background: #3b82f6;
+      color: #eff6ff;
+    }
+    .btn-assign:active {
+      transform: scale(0.96);
+    }
+    .add-rule {
+      margin-top: 0.3rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #1f2937;
+    }
+    .add-rule-grid {
+      display: grid;
+      grid-template-columns: 2fr 0.8fr;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+    .input {
+      width: 100%;
+      border-radius: 0.7rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 0.35rem 0.5rem;
+      font-size: 0.8rem;
+    }
+    .input:focus {
+      outline: 2px solid #4ade80;
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+    .btn-add {
+      width: 100%;
+      border-radius: 999px;
+      border: none;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.8rem;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      color: #022c22;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-add:active {
+      transform: scale(0.97);
+    }
+    .footer-info {
+      font-size: 0.7rem;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 0.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .history-section {
+      margin-top: 0.7rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #1f2937;
+    }
+    .history-box {
+      margin-top: 0.25rem;
+      padding: 0.6rem 0.7rem;
+      border-radius: 0.9rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.78rem;
+    }
+    .history-row {
+      display: flex;
+      flex-direction: column;
+      padding: 0.25rem 0;
+      border-bottom: 1px dashed #111827;
+      gap: 0.05rem;
+    }
+    .history-row:last-child {
+      border-bottom: none;
+    }
+    .history-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .history-left {
+      flex: 1;
+    }
+    .history-time {
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+    .history-team {
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .history-detail {
+      font-size: 0.78rem;
+      color: #e5e7eb;
+    }
+    .history-points {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .history-points.positive {
+      color: #bbf7d0;
+    }
+    .history-points.negative {
+      color: #fecaca;
+    }
+
+    .regolamento-section {
+      margin-top: 0.8rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid #1f2937;
+    }
+    .reg-box {
+      margin-top: 0.3rem;
+      padding: 0.6rem 0.7rem;
+      border-radius: 0.9rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: #e5e7eb;
+    }
+    .reg-box h3 {
+      margin: 0 0 0.3rem;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .reg-article-title {
+      font-weight: 600;
+      margin-top: 0.4rem;
+      margin-bottom: 0.1rem;
+      color: #c4b5fd;
+    }
+    .reg-version {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #9ca3af;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+    .modal {
+      background: #020617;
+      border-radius: 1rem;
+      border: 1px solid #4b5563;
+      padding: 0.9rem 0.9rem 0.8rem;
+      width: 92%;
+      max-width: 380px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      font-size: 0.85rem;
+    }
+    .modal-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .modal-subtitle {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-bottom: 0.5rem;
+    }
+    .modal-field-label {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-bottom: 0.2rem;
+    }
+    .modal-select {
+      width: 100%;
+      border-radius: 0.65rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 0.35rem 0.5rem;
+      font-size: 0.8rem;
+      margin-bottom: 0.6rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      margin-top: 0.2rem;
+    }
+    .btn-modal {
+      border-radius: 999px;
+      padding: 0.32rem 0.7rem;
+      font-size: 0.8rem;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    .btn-modal-primary {
+      border-color: #22c55e;
+      background: linear-gradient(90deg,#22c55e,#16a34a);
+      color: #022c22;
+      font-weight: 600;
+    }
+    .btn-modal:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 420px) {
+      .rules-list {
+        max-height: 260px;
+      }
+      .rule-card {
+        grid-template-columns: 1.9fr 1.7fr;
+      }
+      .score-value {
+        font-size: 1.4rem;
+      }
+      .teams-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+	
+    <h1>FantaAlcol</h1>
+    <div class="subtitle">Segna bonus e malus del tuo FANTAALCOL™ e lascia che l’app faccia i conti 🍻</div>
+
+    <div class="teams-wrapper">
+      <div class="team-card">
+        <div class="team-label">Nome squadra 1</div>
+        <input id="team1Name" class="team-name-input" value="Squadra 1 🍺" placeholder="Es. Gli Imboscati 🍻" />
+        <div class="members-label">Componenti squadra 1 (uno per riga)</div>
+        <textarea id="team1Members" class="members-input" placeholder="Es. Martina&#10;Giulio&#10;Sofia"></textarea>
+      </div>
+      <div class="team-card">
+        <div class="team-label">Nome squadra 2</div>
+        <input id="team2Name" class="team-name-input" value="Squadra 2 🍷" placeholder="Es. Le Leggende 🥂" />
+        <div class="members-label">Componenti squadra 2 (uno per riga)</div>
+        <textarea id="team2Members" class="members-input" placeholder="Es. Luca&#10;Chiara&#10;Franci"></textarea>
+      </div>
+    </div>
+
+    <div class="scores">
+      <div class="score-box">
+        <div class="score-name" id="scoreTeam1Name">Squadra 1 🍺</div>
+        <div class="score-value" id="scoreTeam1">0</div>
+      </div>
+      <div class="divider"></div>
+      <div class="score-box">
+        <div class="score-name" id="scoreTeam2Name">Squadra 2 🍷</div>
+        <div class="score-value" id="scoreTeam2">0</div>
+      </div>
+      <button class="btn-reset" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="section-title">Bonus &amp; Malus ufficiali</div>
+    <div class="section-subtitle">
+      Tocca il pulsante sotto la squadra giusta, scegli chi lo ha fatto e il Notaio registra tutto 😈
+    </div>
+
+    <div class="rules-list" id="rulesList">
+      <!-- Regole inserite via JavaScript -->
+    </div>
+
+    <div class="add-rule">
+      <div class="section-title">Aggiungi regola extra</div>
+      <div class="section-subtitle">
+        Usa punti positivi per i bonus e negativi per i malus (es. 5 oppure -10).
+      </div>
+      <div class="add-rule-grid">
+        <input id="newRuleName" class="input" placeholder="Descrizione (es. Shot tutti insieme)" />
+        <input id="newRulePoints" class="input" type="number" placeholder="+/- punti" />
+      </div>
+      <button id="addRuleBtn" class="btn-add">Aggiungi alla lista</button>
+    </div>
+
+    <div class="history-section">
+      <div class="section-title">Storico della serata</div>
+      <div class="section-subtitle">Tutti i bonus e malus assegnati, con squadra e persona.</div>
+      <div class="history-box" id="historyBox">
+        <!-- Eventi storici -->
+      </div>
+    </div>
+
+    <div class="footer-info">
+      Suggerimento: aggiungi questa pagina alla Home del telefono per usarla come app.  
+      Il Notaio ringrazia. 🧾
+    </div>
+
+    <div class="regolamento-section">
+      <div class="section-title">Regolamento ufficiale del FANTAALCOL™</div>
+      <div class="section-subtitle">Da leggere (e accettare moralmente) prima della serata.</div>
+      <div class="reg-box">
+        <h3>REGOLAMENTO UFFICIALE DEL FANTAALCOL™</h3>
+        <div class="reg-version">(versione 1.0 – da firmare prima della serata)</div>
+
+        <div class="reg-article-title">Art. 1 – Scopo del Gioco</div>
+        <p>Il FANTAALCOL™ è un gioco di abilità, strategia, spirito di squadra e… reggere l’alcol. L’obiettivo è totalizzare più punti possibili durante la serata attraverso azioni, prove, missioni e imprevisti stabiliti dal regolamento.</p>
+
+        <div class="reg-article-title">Art. 2 – Formazione delle Squadre</div>
+        <p>I partecipanti devono suddividersi in due squadre, equilibrate per numero di membri e capacità alcoliche (autovalutate).</p>
+        <p>Ogni squadra sceglie: Nome ufficiale, Capitano (responsabile del rispetto del regolamento), Emoji-totem che la rappresenterà per tutta la serata.</p>
+
+        <div class="reg-article-title">Art. 3 – Ruolo del Notaio</div>
+        <p>Il Notaio è una figura sacra e intoccabile.</p>
+        <p>Compiti del Notaio: convalidare bonus e malus, applicare penalità disciplinari, risolvere discussioni, litigi e ambiguità, mantenere la tabella punti.</p>
+        <p>La parola del Notaio è insindacabile, salvo prove video schiaccianti. Il Notaio è SOBRIO (si spera).</p>
+
+        <div class="reg-article-title">Art. 4 – Prove e Verifiche</div>
+        <p>Ogni punto ottenuto dalle squadre deve essere dimostrato tramite presenza diretta del Notaio oppure foto, video o testimonianze di almeno 2 persone esterne al proprio team.</p>
+        <p>Le prove devono permettere al Notaio di verificare: azione svolta, persone coinvolte, orario (approssimativo).</p>
+
+        <div class="reg-article-title">Art. 5 – Bonus e Malus</div>
+        <p>Ogni squadra può ottenere punti tramite Bonus (azioni positive, coraggiose, divertenti o insensate) e Malus (figure di m…, errori, ritiri, imbarazzi, tragedie alcoliche).</p>
+        <p>I bonus e malus sono quelli presenti in questa app. Il Notaio può aggiungere Bonus/Malus Extra se si verificano eventi memorabili.</p>
+
+        <div class="reg-article-title">Art. 6 – Fair Play (più o meno)</div>
+        <p>È vietato barare a caso. Sono invece ammessi stratagemmi, bluff e corruzioni leggere del Notaio (massimo una volta a serata). Il Notaio può assegnare un “Malus Vergogna” a chi infrange lo spirito del gioco.</p>
+
+        <div class="reg-article-title">Art. 7 – Durata del Gioco</div>
+        <p>Il FANTAALCOL™ dura dal primo drink alla chiusura del locale / piazza / kebabbaro. Eventuali KO tecnici controllati dal Notaio NON interrompono la partita.</p>
+
+        <div class="reg-article-title">Art. 8 – Punteggio e Vittoria</div>
+        <p>Il Notaio somma i punti di ogni squadra a fine serata.</p>
+        <p>La squadra vincitrice ottiene gloria eterna fino alla prossima uscita e foto ufficiale con premio simbolico (bicchiere della vittoria).</p>
+        <p>La squadra perdente deve accettare la sconfitta con dignità e pagare un giro low-cost deciso dal Notaio.</p>
+
+        <div class="reg-article-title">Art. 9 – Sicurezza &amp; Responsabilità</div>
+        <p>Il FANTAALCOL™ è pensato per divertirsi, non per finire al Pronto Soccorso. Ogni partecipante è responsabile della propria salute, delle proprie scelte e della propria dignità.</p>
+
+        <div class="reg-article-title">Art. 10 – Firma dei Partecipanti</div>
+        <p>Con la firma (anche simbolica), ogni partecipante dichiara di aver letto e compreso il regolamento, accettare l'autorità assoluta del Notaio, accettare bonus, malus, figuracce e materiale compromettente ed essere pronto a una serata leggendaria.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ASSEGNAZIONE -->
+  <div class="modal-backdrop" id="assignModal">
+    <div class="modal">
+      <div class="modal-title" id="modalTitle">Assegna bonus/malus</div>
+      <div class="modal-subtitle" id="modalRuleInfo"></div>
+      <div class="modal-field-label" id="modalTeamLabel"></div>
+      <select id="memberSelect" class="modal-select"></select>
+      <div class="modal-actions">
+        <button class="btn-modal" id="cancelAssignBtn">Annulla</button>
+        <button class="btn-modal btn-modal-primary" id="confirmAssignBtn">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Punteggi
+    let scores = { team1: 0, team2: 0 };
+
+    // Componenti squadre
+    let teamMembers = {
+      team1: [],
+      team2: []
+    };
+
+    // Storico eventi
+    let history = [];
+
+    // Regole ufficiali (bonus e malus)
+    let rules = [
+      { name: "Offrire uno shot", points: 5 },
+      { name: "Raccontare un aneddoto imbarazzante a sconosciuti", points: 5 },
+      { name: "Iniziare un coro o un brindisi collettivo (anche con sconosciuti)", points: 5 },
+      { name: "Cantare al karaoke o ballare/improvvisare con sconosciuti", points: 10 },
+      { name: "Ballare su un tavolo", points: 20 },
+      { name: "Fare una dedica durante la serata", points: 5 },
+      { name: "Offrire da bere a tutti", points: 80 },
+      { name: "Limonare qualcuno a caso", points: 5 },
+      { name: "Farsi offrire da bere da qualche sconosciuto/a", points: 10 },
+      { name: "Brindisi: Dirige l'orchestra il Maestro Beppe Vessicchio", points: 5 },
+      { name: "Suonare uno strumento", points: 40 },
+      { name: "Sedare una rissa in diretta", points: 40 },
+      { name: "Fingere un'intervista a uno sconosciuto", points: 25 },
+      { name: "Battere il 5 a sconosciuti", points: 5 },
+      { name: "Indossare occhiali da sole", points: 5 },
+      { name: "Scapezzolata a sconosciuti", points: 30 },
+      { name: "Doppietta: farsi offrire 2 bicchieri di alcol contemporaneamente", points: 15 },
+      { name: "Tripletta: farsi offrire 3 bicchieri di alcol contemporaneamente", points: 30 },
+      { name: "Level pro: farsi offrire più di 3 bicchieri di alcol contemporaneamente", points: 50 },
+      { name: "Fare un selfie con 5 persone diverse", points: 15 },
+      { name: "Accessorio fuori contesto (occhiali da sole non vale)", points: 20 },
+      { name: "Il cameriere si ricorda di te e quello che prendi", points: 5 },
+      { name: "Bere senza mani", points: 5 },
+      { name: "Accennare un balletto un po’ spicy ma comico", points: 5 },
+      { name: "Dire a una persona sconosciuta: hai un bell’outfit", points: 5 },
+      { name: "Spingere un amico verso una persona carina dicendo: ti presento il mio collega single", points: 5 },
+      { name: "Comprare un piccolo oggetto per un altro giocatore (caramella, sticker, ecc.)", points: 10 },
+      { name: "Regalare un fiore (anche di plastica) a un altro giocatore", points: 10 },
+      { name: "Limonare con qualcuno", points: 15 },
+      { name: "Rimorchiare qualcuno", points: 15 },
+
+      { name: "Rovesciare il bicchiere o far cadere alcol", points: -20 },
+      { name: "Sbadigliare", points: -10 },
+      { name: "Nomina Fantalcol", points: -5 },
+      { name: "Rifiutare un drink o un invito al brindisi", points: -10 },
+      { name: "Essere rimproverato da un membro del personale (cameriere, buttafuori)", points: -30 },
+      { name: "Dimenticare il nome di uno dei partecipanti", points: -5 },
+      { name: "Usare il telefono per più di 2 minuti consecutivi (escluse chiamate importanti)", points: -20 },
+      { name: "Inciampo: cadere o inciampare in modo visibile", points: -20 },
+      { name: "Ordinare un drink analcolico (non acqua)", points: -30 },
+      { name: "Dire la frase: Non bevo più", points: -5 },
+      { name: "Perdere un oggetto personale (chiavi, portafoglio, telefono…)", points: -10 },
+      { name: "Farsi versare addosso un drink da qualcun altro", points: -10 },
+      { name: "Lasciare il bicchiere con dentro dell'alcol", points: -15 },
+      { name: "Andarsene o minacciare di andarsene prima della fine della serata concordata", points: -20 },
+      { name: "Il Tradimento: aiutare un altro partecipante a guadagnare un bonus", points: -10 },
+      { name: "L'Equivoco: essere scambiato per un membro dello staff", points: -15 },
+      { name: "Senza prove: dichiarare un bonus senza avere testimoni", points: -5 },
+      { name: "Provare a fare un bonus con uno sconosciuto ma lui rifiuta o va via", points: -10 },
+      { name: "Il Dimenticato: uno sconosciuto ti chiede chi sei o cosa ci fai qui", points: -5 },
+      { name: "Eseguire lo stesso bonus due volte di seguito", points: -5 },
+      { name: "Uno sconosciuto ti chiede di ballare e tu rifiuti", points: -10 },
+      { name: "Rompere un bicchiere", points: -5 },
+      { name: "Essere cacciato dal locale", points: -50 },
+      { name: "Cenerentola: andare via prima di mezzanotte", points: -15 },
+      { name: "Il lamentoso: si lamenta di tutto", points: -5 },
+      { name: "Dire una cosa super convinta… ma è sbagliata", points: -10 },
+      { name: "Si dimentica quello che doveva dire", points: -5 },
+      { name: "Rifiutarsi di offrire se qualcuno te lo chiede", points: -15 },
+      { name: "Bere meno di 5 bicchieri", points: -10 },
+      { name: "Confonde il proprio bicchiere con quello di un altro", points: -15 }
+    ];
+
+    // Elementi DOM
+    const team1NameInput = document.getElementById("team1Name");
+    const team2NameInput = document.getElementById("team2Name");
+    const team1MembersInput = document.getElementById("team1Members");
+    const team2MembersInput = document.getElementById("team2Members");
+
+    const scoreTeam1Name = document.getElementById("scoreTeam1Name");
+    const scoreTeam2Name = document.getElementById("scoreTeam2Name");
+    const scoreTeam1 = document.getElementById("scoreTeam1");
+    const scoreTeam2 = document.getElementById("scoreTeam2");
+    const rulesList = document.getElementById("rulesList");
+    const resetBtn = document.getElementById("resetBtn");
+    const addRuleBtn = document.getElementById("addRuleBtn");
+    const newRuleName = document.getElementById("newRuleName");
+    const newRulePoints = document.getElementById("newRulePoints");
+    const historyBox = document.getElementById("historyBox");
+
+    const assignModal = document.getElementById("assignModal");
+    const memberSelect = document.getElementById("memberSelect");
+    const modalRuleInfo = document.getElementById("modalRuleInfo");
+    const modalTeamLabel = document.getElementById("modalTeamLabel");
+    const cancelAssignBtn = document.getElementById("cancelAssignBtn");
+    const confirmAssignBtn = document.getElementById("confirmAssignBtn");
+
+    let pendingAssignment = {
+      teamKey: null,
+      rule: null
+    };
+
+    // Utility
+    function getTeamName(teamKey) {
+      if (teamKey === "team1") return team1NameInput.value || "Squadra 1";
+      if (teamKey === "team2") return team2NameInput.value || "Squadra 2";
+      return "";
+    }
+
+    function parseMembers(text) {
+      return text
+        .split(/[\n,]/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    function renderScores() {
+      scoreTeam1.textContent = scores.team1;
+      scoreTeam2.textContent = scores.team2;
+    }
+
+    function applyPoints(team, points) {
+      scores[team] += points;
+      renderScores();
+    }
+
+    function formatTime(date) {
+      const h = String(date.getHours()).padStart(2, "0");
+      const m = String(date.getMinutes()).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function addHistoryEvent(teamKey, memberName, rule) {
+      const event = {
+        time: new Date(),
+        teamKey,
+        teamName: getTeamName(teamKey),
+        member: memberName || "Anonimo",
+        ruleName: rule.name,
+        points: rule.points
+      };
+      history.push(event);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyBox.innerHTML = "";
+      if (history.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-detail";
+        empty.textContent = "Nessun evento ancora registrato. Il Notaio attende i primi punti 🍻";
+        historyBox.appendChild(empty);
+        return;
+      }
+
+      history.forEach(ev => {
+        const row = document.createElement("div");
+        row.className = "history-row";
+
+        const main = document.createElement("div");
+        main.className = "history-main";
+
+        const left = document.createElement("div");
+        left.className = "history-left";
+
+        const timeEl = document.createElement("div");
+        timeEl.className = "history-time";
+        timeEl.textContent = `[${formatTime(ev.time)}]`;
+
+        const teamEl = document.createElement("div");
+        teamEl.className = "history-team";
+        teamEl.textContent = `${ev.teamName} – ${ev.member}`;
+
+        const detailEl = document.createElement("div");
+        detailEl.className = "history-detail";
+        detailEl.textContent = ev.ruleName;
+
+        left.appendChild(timeEl);
+        left.appendChild(teamEl);
+        left.appendChild(detailEl);
+
+        const pointsEl = document.createElement("div");
+        pointsEl.className = "history-points " + (ev.points >= 0 ? "positive" : "negative");
+        pointsEl.textContent = (ev.points >= 0 ? "+" : "") + ev.points;
+
+        main.appendChild(left);
+        main.appendChild(pointsEl);
+        row.appendChild(main);
+
+        historyBox.appendChild(row);
+      });
+
+      // Scrolla alla fine per vedere l'evento più recente
+      historyBox.scrollTop = historyBox.scrollHeight;
+    }
+
+    function openAssignModal(teamKey, rule) {
+      pendingAssignment.teamKey = teamKey;
+      pendingAssignment.rule = rule;
+
+      const teamName = getTeamName(teamKey);
+      const pointsText = (rule.points >= 0 ? "+" : "") + rule.points + " punti";
+      modalRuleInfo.textContent = `${rule.name} (${pointsText})`;
+      modalTeamLabel.textContent = `Chi ha fatto il punto per ${teamName}?`;
+
+      // Popola select con membri della squadra
+      let members = teamMembers[teamKey] || [];
+      memberSelect.innerHTML = "";
+
+      if (members.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Anonimo / Nessun nome inserito";
+        memberSelect.appendChild(opt);
+      } else {
+        members.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = m;
+          memberSelect.appendChild(opt);
+        });
+      }
+
+      assignModal.classList.add("active");
+    }
+
+    function closeAssignModal() {
+      assignModal.classList.remove("active");
+      pendingAssignment.teamKey = null;
+      pendingAssignment.rule = null;
+    }
+
+    function handleConfirmAssign() {
+      if (!pendingAssignment.teamKey || !pendingAssignment.rule) {
+        closeAssignModal();
+        return;
+      }
+      const teamKey = pendingAssignment.teamKey;
+      const rule = pendingAssignment.rule;
+      const memberName = memberSelect.value || "Anonimo";
+
+      applyPoints(teamKey, rule.points);
+      addHistoryEvent(teamKey, memberName, rule);
+      closeAssignModal();
+    }
+
+    function renderRules() {
+      rulesList.innerHTML = "";
+      rules.forEach((rule) => {
+        const card = document.createElement("div");
+        card.className = "rule-card";
+
+        const main = document.createElement("div");
+        main.className = "rule-main";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "rule-name";
+        nameEl.textContent = rule.name;
+
+        const ptsEl = document.createElement("div");
+        ptsEl.className = "rule-points " + (rule.points >= 0 ? "rule-good" : "rule-bad");
+        ptsEl.textContent = (rule.points >= 0 ? "+" : "") + rule.points + " punti";
+
+        main.appendChild(nameEl);
+        main.appendChild(ptsEl);
+
+        const btns = document.createElement("div");
+        btns.className = "rule-buttons";
+
+        const btn1 = document.createElement("button");
+        btn1.className = "btn-assign btn-team1";
+        btn1.textContent = "➕ " + (team1NameInput.value || "Squadra 1");
+        btn1.addEventListener("click", () => openAssignModal("team1", rule));
+
+        const btn2 = document.createElement("button");
+        btn2.className = "btn-assign btn-team2";
+        btn2.textContent = "➕ " + (team2NameInput.value || "Squadra 2");
+        btn2.addEventListener("click", () => openAssignModal("team2", rule));
+
+        btns.appendChild(btn1);
+        btns.appendChild(btn2);
+
+        card.appendChild(main);
+        card.appendChild(btns);
+        rulesList.appendChild(card);
+      });
+    }
+
+    function resetAll() {
+      scores.team1 = 0;
+      scores.team2 = 0;
+      history = [];
+      renderScores();
+      renderHistory();
+    }
+
+    function addRule() {
+      const name = newRuleName.value.trim();
+      const pts = Number(newRulePoints.value);
+      if (!name || isNaN(pts)) {
+        alert("Inserisci una descrizione e un numero di punti valido (es. 5 o -10).");
+        return;
+      }
+      rules.push({ name, points: pts });
+      newRuleName.value = "";
+      newRulePoints.value = "";
+      renderRules();
+    }
+
+    // Event listeners
+    team1NameInput.addEventListener("input", () => {
+      const name = team1NameInput.value || "Squadra 1";
+      scoreTeam1Name.textContent = name;
+      renderRules(); // aggiorna i bottoni
+    });
+    team2NameInput.addEventListener("input", () => {
+      const name = team2NameInput.value || "Squadra 2";
+      scoreTeam2Name.textContent = name;
+      renderRules();
+    });
+
+    team1MembersInput.addEventListener("input", () => {
+      teamMembers.team1 = parseMembers(team1MembersInput.value);
+    });
+    team2MembersInput.addEventListener("input", () => {
+      teamMembers.team2 = parseMembers(team2MembersInput.value);
+    });
+
+    resetBtn.addEventListener("click", resetAll);
+    addRuleBtn.addEventListener("click", addRule);
+
+    cancelAssignBtn.addEventListener("click", closeAssignModal);
+    confirmAssignBtn.addEventListener("click", handleConfirmAssign);
+
+    // Chiudi modal cliccando fuori (opzionale)
+    assignModal.addEventListener("click", (e) => {
+      if (e.target === assignModal) {
+        closeAssignModal();
+      }
+    });
+
+    // Inizializza
+    renderScores();
+    renderRules();
+    renderHistory();
+  </script>
+</body>
+</html>
